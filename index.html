@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>颜手交响 · FaceBeat Symphony — 手势与五官识别互动音乐游戏</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <video id="cam" playsinline muted></video>
+  <div id="stageWrap">
+    <canvas id="stage" width="1280" height="720"></canvas>
+  </div>
+
+  <!-- Top Navigation & Control Bar -->
+  <header id="topBar">
+    <div class="brand">
+      <span>颜手<span class="accent">交响</span></span>
+      <span class="badge">Hand + Face AR</span>
+    </div>
+
+    <div class="mode-tabs">
+      <button id="tabGame" class="mode-tab active">🎮 节奏闯关</button>
+      <button id="tabStudio" class="mode-tab">🎹 自由工坊</button>
+    </div>
+
+    <button id="songsBtn">🎵 选择曲目</button>
+    <button id="restartBtn" class="hide">↻ 重新开始</button>
+
+    <div class="vocal-picker" title="切换张嘴人声切片/合唱音色，或点「🎙️ 采样」录自己真实人声 / 导入音频">
+      <span class="lab">👄 人声</span>
+      <select id="vocalSelect" aria-label="选择张嘴人声音色"></select>
+      <button id="vocalPreviewBtn" class="sq" title="试听当前人声音色">▶</button>
+      <button id="samplerBtn" class="sampler-trigger" title="真人声 MPC 采样台：麦克风直录自己喊「要要切克闹 / 吆 / Check」或导入本地 mp3/wav 真人音频">🎙️ 采样</button>
+    </div>
+
+    <div class="spacer"></div>
+
+    <button id="camToggleBtn" class="cam-toggle" title="一键开启真实摄像头或切换模拟模式">📷 开摄像头</button>
+    <button id="beautyBtn" class="beauty-trigger" title="实时摄像头美颜与潮流说唱面部 AR 特效（实时预览）">✨ 美颜&amp;特效</button>
+    <button id="calibBtn" title="保持自然中性表情 1 秒，自动消除个人五官基线偏差">🎯 校准</button>
+    <button id="recBtn" title="录制当前画面与实时合成音乐 (.webm)"><span class="dot"></span><span id="recLabel">录制</span></button>
+    <button id="helpBtn">❓ 玩法</button>
+    <button id="settingsBtn">⚙️ 设置</button>
+  </header>
+
+  <div id="toast" role="status"></div>
+
+  <!-- Studio Rap DJ Instant Soundboard & Rapper Face Combo Strip -->
+  <div id="rapFxBar" class="rap-fx-bar hide">
+    <span class="lab" style="color:var(--amber)">🎧 DJ 音效垫</span>
+    <button class="chip rap-pad" data-rapfx="airhorn" title="快捷键 1">1 📯气笛</button>
+    <button class="chip rap-pad" data-rapfx="siren" title="快捷键 2">2 🚨警报</button>
+    <button class="chip rap-pad" data-rapfx="scratch" title="快捷键 3">3 🎧搓碟</button>
+    <button class="chip rap-pad" data-rapfx="subDrop" title="快捷键 4">4 💥808</button>
+    <button class="chip rap-pad" data-rapfx="hypeShout" title="快捷键 5（录过真人采样会直接喊你的真声！）">5 🗣️喊麦</button>
+    <button id="rapSamplerBtn" class="chip" style="--c:#63f5b2" title="打开真人声 MPC 采样台：录自己喊要要切克闹/吆/Check 或导入本地真人音频">🎙️ 录真声</button>
+    <span class="sep"></span>
+    <button id="rapPackBtn" class="chip" style="--c:#ff4d6d" title="开启后：挑眉→Phonk牛铃，眨眼→Trap踩镲滚奏，微笑→搓碟，点头→808重击！">🎤 说唱五官连招</button>
+    <button id="handCreateBtn" class="chip" style="--c:#63f5b2" title="防误触开关：默认关闭避免误建弦；开启后左右手同时稳稳捏合保持并拉开松手即可凌空造弦">👐 手势建弦</button>
+  </div>
+
+  <!-- Floating Live Beauty & Hip-Hop AR Face FX Side Drawer (No blocking backdrop — see live camera!) -->
+  <aside id="beautyDrawer" class="beauty-drawer">
+    <div class="bd-head">
+      <span>✨ 实时美颜 &amp; 说唱面部特效</span>
+      <button id="closeBeautyBtn" class="sq" aria-label="关闭美颜特效面板">×</button>
+    </div>
+
+    <div class="bd-sec">
+      <div class="bd-title">💎 实时美颜方案 <span class="small">（人脸分区柔肤·不糊眼睛）</span></div>
+      <div id="beautyPresetChips" class="chips"></div>
+      <div class="bd-sliders">
+        <label><span>柔肤磨皮</span><input id="bSmooth" type="range" min="0" max="1" step="0.02" value="0.48"></label>
+        <label><span>提亮美白</span><input id="bBright" type="range" min="0" max="1" step="0.02" value="0.30"></label>
+        <label><span>红润气色</span><input id="bRosy" type="range" min="0" max="1" step="0.02" value="0.26"></label>
+        <label><span>眼神高光</span><input id="bEye" type="range" min="0" max="1" step="0.02" value="0.45"></label>
+      </div>
+      <div class="bd-title" style="margin-top:8px">🎞️ MV 色彩滤镜</div>
+      <div id="lutChips" class="chips"></div>
+    </div>
+
+    <div class="bd-sec">
+      <div class="bd-title">😎 潮流说唱 AR 面部特效 <span class="small">（支持自由叠加）</span></div>
+      <div id="arFxChips" class="chips"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+        <button id="arcadeSetBtn" class="chip on" style="--c:#ff1493;justify-content:center">🕹️ 街机舞台套装</button>
+        <button id="maskSetBtn" class="chip on" style="--c:#ede7dc;justify-content:center">🥷 3D 渔夫帽面罩</button>
+        <button id="rapFullSetBtn" class="chip on" style="--c:#ffc84d;justify-content:center">🔥 3D Y2K 满配</button>
+        <button id="clearArFxBtn" class="chip" style="justify-content:center">🧹 清空特效</button>
+      </div>
+    </div>
+
+    <div class="bd-sec bd-mask-sec">
+      <div class="bd-title" style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+        <span>🥷 3D 面罩尺寸微调 <span class="small">（贴合脸型/头围）</span></span>
+        <button id="resetMaskSizeBtn" class="chip" style="height:22px;padding:0 8px;font-size:11px">重置</button>
+      </div>
+      <div class="bd-sliders bd-sliders-val">
+        <label><span>整体大小</span><input id="mScale" type="range" min="0.70" max="1.75" step="0.02" value="1.18"><em id="mScaleVal">118%</em></label>
+        <label><span>面罩宽窄</span><input id="mWidth" type="range" min="0.80" max="1.40" step="0.02" value="1.06"><em id="mWidthVal">106%</em></label>
+        <label><span>上下位置</span><input id="mOffY" type="range" min="-0.35" max="0.35" step="0.02" value="0.00"><em id="mOffYVal">0%</em></label>
+      </div>
+    </div>
+
+    <div class="bd-sec bd-crown-sec">
+      <div class="bd-title" style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+        <span>👑 3D 皇冠大小与位置</span>
+        <button id="resetCrownBtn" class="chip" style="height:22px;padding:0 8px;font-size:11px">重置</button>
+      </div>
+      <div class="bd-sliders bd-sliders-val">
+        <label><span>皇冠大小</span><input id="cScale" type="range" min="0.55" max="1.85" step="0.02" value="1.12"><em id="cScaleVal">112%</em></label>
+        <label><span>上下位置</span><input id="cOffY" type="range" min="-0.65" max="0.85" step="0.02" value="0.00"><em id="cOffYVal">0%</em></label>
+        <label><span>左右位置</span><input id="cOffX" type="range" min="-0.45" max="0.45" step="0.02" value="0.00"><em id="cOffXVal">0%</em></label>
+      </div>
+    </div>
+
+    <div class="bd-sec bd-flame-sec">
+      <div class="bd-title">🔥 嘴部火焰参数 <span class="small">（经典喷火 · 大小 &amp; 配色）</span></div>
+      <div id="flamePresetChips" class="chips"></div>
+      <div class="bd-sliders bd-sliders-val">
+        <label><span>火焰大小</span><input id="fSize" type="range" min="0.40" max="1.80" step="0.02" value="1.00"><em id="fSizeVal">100%</em></label>
+        <label><span>吐出粒子</span><input id="fDensity" type="range" min="0" max="1.60" step="0.05" value="1.00"><em id="fDensityVal">100%</em></label>
+      </div>
+      <div class="bd-colors">
+        <label class="color-pill" for="fFlameColor">
+          <span>🔥 火焰颜色</span>
+          <input id="fFlameColor" type="color" value="#ff4d00">
+        </label>
+        <label class="color-pill" for="fParticleColor">
+          <span>✨ 粒子颜色</span>
+          <input id="fParticleColor" type="color" value="#ffd447">
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Free Jam Studio Bottom Dock (Music Maker Air Strings + Face FX Matrix) -->
+  <footer id="studioDock" class="hide">
+    <div class="dock-row">
+      <span class="lab">新增弦乐器</span>
+      <select id="instSelect" aria-label="选择乐器"></select>
+      <span class="lab">调性</span>
+      <select id="keySelect" aria-label="选择主音"></select>
+      <select id="scaleSelect" aria-label="选择音阶"></select>
+      <button id="addStrBtn" class="chip">+ 添加琴弦</button>
+      <button id="resetStrBtn" class="chip">重置预设弦</button>
+      <button id="clearStrBtn" class="chip">清空琴弦</button>
+      <span class="sep"></span>
+      <div class="inline-group">
+        <span class="lab">五官联动</span>
+        <div id="faceFxChips" class="chips"></div>
+      </div>
+    </div>
+    <div class="dock-row">
+      <button id="playBeatBtn" class="chip">▶ 伴奏</button>
+      <button id="beatPrevBtn" class="sq" title="上一款伴奏风格">‹</button>
+      <select id="beatSelect" aria-label="选择伴奏风格" style="height:29px;font-size:12px;padding:0 7px;max-width:176px"></select>
+      <button id="beatNextBtn" class="sq" title="下一款伴奏风格">›</button>
+      <div id="beatQuickChips" class="chips"></div>
+      <span class="sep"></span>
+      <button id="bpmDown" class="sq" title="减慢速度">−</button>
+      <span id="bpmVal" class="val" title="BPM">92</span>
+      <button id="bpmUp" class="sq" title="加快速度">+</button>
+      <span class="sep"></span>
+      <div id="partChips" class="chips"></div>
+      <button id="followBtn" class="chip on" title="琴弦自动匹配当前小节和弦，怎么弹都好听">跟随和弦</button>
+      <span class="sep"></span>
+      <button id="layerRecBtn" class="chip"><span class="dot"></span><span id="layerRecLabel">录循环</span></button>
+      <button id="undoLayerBtn" class="chip">撤销</button>
+      <span id="layerCount" class="small">0轨</span>
+    </div>
+  </footer>
+
+  <!-- 1. Start Welcome Modal -->
+  <div id="startModal" class="modal open">
+    <div class="card wide hero-card">
+      <div class="hero-banner">
+        <img src="./assets/hero-banner.jpg" alt="FaceBeat Symphony 霓虹星穹空气乐器主视觉">
+        <div class="hero-scrim"></div>
+        <div class="hero-overlay">
+          <div class="hero-pills">
+            <span class="hpill hpill-cyan">MediaPipe 手势 × 478点五官</span>
+            <span class="hpill hpill-gold">26种合成乐器 · 13种说唱/合唱音色 · 12款伴奏</span>
+          </div>
+          <h1>颜手<b>交响</b> <span class="title-en">FaceBeat Symphony</span></h1>
+          <p class="hero-lead">
+            基于开源项目 <b>Music Maker</b> 纯浏览器零样本合成底座升级 · 打开摄像头，用凌空双手与灵动五官玩转说唱 Beat 与赛博交响乐。
+          </p>
+        </div>
+      </div>
+
+      <div class="hero-body">
+        <div class="feature-grid">
+          <div class="feat-item" style="--fc:var(--cyan)">
+            <div class="ft-head">🤚 左右手凌空拨弦</div>
+            <div class="ft-desc">食指划过发光驻波琴弦，支持吉他、竖琴、Phonk牛铃、G-Funk哨音、乌德琴等 26 种物理合成乐器。</div>
+          </div>
+          <div class="feat-item" style="--fc:var(--mint)">
+            <div class="ft-head">👄 说唱人声 & 合唱 (13款)</div>
+            <div class="ft-desc">支持 Auto-Tune 说唱、AYY! 喊麦、嘴部 Beatbox、Phonk 切片、DJ 搓碟及 8 款天籁合唱，随嘴型实时形变！</div>
+          </div>
+          <div class="feat-item" style="--fc:var(--amber)">
+            <div class="ft-head">✨ 挑眉星光风铃</div>
+            <div class="ft-desc">挑高眉毛击碎眉心坠落的金色星光音符，释放清脆高音风铃与星尘粒子爆发。</div>
+          </div>
+          <div class="feat-item" style="--fc:var(--violet)">
+            <div class="ft-head">👁 眨眼脉冲节拍</div>
+            <div class="ft-desc">眼部紫光环收缩重合瞬间眨眼，精准触发军鼓、拍手与中东手鼓碎拍。</div>
+          </div>
+          <div class="feat-item" style="--fc:#ff964f">
+            <div class="ft-head">🎧 歪头 DJ 滤镜</div>
+            <div class="ft-desc">向左 / 向右歪头实时驱动主混音低通 / 高通滤波与节拍同步回声，化身空间 DJ！</div>
+          </div>
+          <div class="feat-item" style="--fc:var(--pink)">
+            <div class="ft-head">🎹 自由即兴工坊</div>
+            <div class="ft-desc">双手捏合拉开凭空造弦、单手拉弯音、6 种伴奏叠录，叠加五官实时演奏与录像导出。</div>
+          </div>
+        </div>
+
+        <div class="actions hero-actions">
+          <button id="startCamBtn" class="primary glow-btn">📷 开启摄像头开始游戏 (推荐)</button>
+          <button id="startSimBtn" class="secondary">⌨️ 无摄像头 / 键鼠模拟体验</button>
+        </div>
+        <div id="startStatus"></div>
+        <p class="small" style="margin-top:6px;margin-bottom:0">
+          提示：建议使用 Chrome / Edge，距离摄像头 45–80 cm 且光线充足。视觉推理 100% 在本地浏览器运行，绝不上传画面。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Song Selector Modal -->
+  <div id="songsModal" class="modal">
+    <div class="card wide songs-card">
+      <div class="modal-head">
+        <div>
+          <h2>🎵 选择节奏闯关曲目 (6首 · 含说唱专场)</h2>
+          <p style="margin:0">涵盖 Lo-Fi、中东丝路、赛博 House、Trap、Drift Phonk 与 UK Drill · 点击专辑封面立即开演</p>
+        </div>
+        <button id="goStudioFromSongs" class="secondary" style="height:38px;padding:0 14px;font-size:13px">🎹 自由即兴工坊</button>
+      </div>
+      <div id="songGrid" class="song-grid"></div>
+      <div class="actions" style="justify-content:flex-end;margin-top:12px">
+        <button data-close="songsModal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Results Modal -->
+  <div id="resultModal" class="modal">
+    <div class="card result-card">
+      <h2>🏆 演奏结算</h2>
+      <div class="result-hero">
+        <div class="rank-wrap">
+          <div class="rank-halo"></div>
+          <div id="resRank" class="rank-circle">S</div>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div id="resSong" style="font-size:20px;font-weight:800;margin-bottom:4px"></div>
+          <div id="resBadge" class="res-badge-pill"></div>
+          <div id="resDetail" class="small" style="margin-top:6px"></div>
+        </div>
+      </div>
+      <div class="res-stats">
+        <div class="stat-box"><b id="resScore" style="color:var(--amber)">0</b><span>最终得分</span></div>
+        <div class="stat-box"><b id="resAcc" style="color:var(--cyan)">0%</b><span>综合准确度</span></div>
+        <div class="stat-box">
+          <b id="resHandAcc" style="color:var(--pink)">0%</b><span>手势命中率</span>
+          <div class="mini-bar"><i id="resHandBar" style="background:var(--pink)"></i></div>
+        </div>
+        <div class="stat-box">
+          <b id="resFaceAcc" style="color:var(--mint)">0%</b><span>五官命中率</span>
+          <div class="mini-bar"><i id="resFaceBar" style="background:var(--mint)"></i></div>
+        </div>
+      </div>
+      <div id="resBreakdown" class="res-breakdown"></div>
+      <div class="actions">
+        <button id="resReplayBtn" class="primary glow-btn">↻ 再来一局</button>
+        <button id="resNextBtn" class="secondary">⏭ 下一首曲目</button>
+        <button id="resStudioBtn">🎹 去自由工坊即兴</button>
+        <button data-close="resultModal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Settings & Sensitivity Modal -->
+  <div id="settingsModal" class="modal">
+    <div class="card">
+      <h2>⚙️ 识别灵敏度与舞台设置</h2>
+      <p class="small">如果某个五官动作感觉太难触发或容易误触，可微调对应灵敏度，或点击顶部的「校准表情」。</p>
+      <div class="set-grid">
+        <label for="sMouth">张嘴灵敏度<small>数值越高越容易触发张嘴吞音 / 合唱</small></label>
+        <input id="sMouth" type="range" min="0.5" max="1.8" step="0.05" value="1.0">
+
+        <label for="sBrow">挑眉灵敏度<small>数值越高轻微挑眉即可触发星光音符</small></label>
+        <input id="sBrow" type="range" min="0.5" max="1.8" step="0.05" value="1.0">
+
+        <label for="sBlink">眨眼灵敏度<small>戴眼镜时可适当调高或调低防误触</small></label>
+        <input id="sBlink" type="range" min="0.5" max="1.8" step="0.05" value="1.0">
+
+        <label for="sTilt">歪头灵敏度<small>控制歪头滤镜与歪头音符触发角度</small></label>
+        <input id="sTilt" type="range" min="0.5" max="1.8" step="0.05" value="1.0">
+
+        <label for="sPinch">捏合灵敏度 (自由工坊)<small>控制双手空中捏合拉弦的闭合阈值</small></label>
+        <input id="sPinch" type="range" min="0.6" max="1.6" step="0.05" value="1.0">
+
+        <label for="sVol">主音量<small>Web Audio 合成引擎全局输出</small></label>
+        <input id="sVol" type="range" min="0" max="1" step="0.02" value="0.88">
+
+        <label for="sDim">摄像头背景暗化<small>让霓虹音符与发光琴弦更加清晰</small></label>
+        <input id="sDim" type="range" min="0" max="0.72" step="0.02" value="0.24">
+
+        <label for="sFaceMesh">显示五官全息科技网格</label>
+        <input id="sFaceMesh" type="checkbox">
+
+        <label for="sSkel">显示手部骨骼追踪线</label>
+        <input id="sSkel" type="checkbox" checked>
+
+        <label for="sFaceHandGuard">脸部防误触过滤<small>自动屏蔽脸颊/耳朵/镜框区域的手部幻影误识别</small></label>
+        <input id="sFaceHandGuard" type="checkbox" checked>
+
+        <label for="sHandCreate">开启双手手势凌空建弦<small>关闭时专心拨弦不误建弦（也可点自由工坊底部「👐 手势建弦」切换）</small></label>
+        <input id="sHandCreate" type="checkbox">
+      </div>
+      <div class="actions">
+        <button id="calibInSetBtn" class="secondary">🎯 重新校准中性表情</button>
+        <button class="primary" data-close="settingsModal">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Help Modal -->
+  <div id="helpModal" class="modal">
+    <div class="card">
+      <h2>❓ 玩法与快捷键说明</h2>
+      <h3>摄像头体感操作</h3>
+      <ul style="line-height:1.75;padding-left:20px;margin:0 0 12px">
+        <li><b>左右手划弦：</b>当青色/粉色光球飞向两侧虚拟琴弦时，用对应手的食指或手掌快速划过琴弦。</li>
+        <li><b>张嘴吞音 / 长唱：</b>绿色光环收缩至嘴部时张大嘴巴；带虚线外环的长音需保持张嘴直至进度条走完。</li>
+        <li><b>挑眉星光：</b>金色四角星落到眉心时挑高眉毛。</li>
+        <li><b>眨眼脉冲：</b>紫色光环收缩到双眼时清晰眨眼一次。</li>
+        <li><b>歪头滤波：</b>橙色弧线出现于左侧或右侧时向对应方向歪头。</li>
+        <li><b>FEVER 2× 爆发：</b>能量槽满后，举起张开的双手或露出大笑即可触发 8 秒双倍狂欢！</li>
+        <li><b>自由工坊空中拉弦：</b>双手拇指与食指同时捏合，拉开再松手即可凭空造出一条新琴弦；单手捏住琴弦上下拉动可产生弯音！</li>
+      </ul>
+      <h3>键盘 & 鼠标模拟快捷键 (随时可用)</h3>
+      <ul style="line-height:1.75;padding-left:20px;margin:0 0 12px">
+        <li><code>A</code> / <code>D</code>：左手划弦 / 右手划弦（也可用鼠标直接划过琴弦）</li>
+        <li><code>Space</code> 或 <code>J</code>：张嘴吞音（按住不放 = 持续张嘴合唱）</li>
+        <li><code>W</code> 或 <code>I</code>：挑眉触发星光音符</li>
+        <li><code>S</code> 或 <code>K</code>：眨眼触发脉冲节拍</li>
+        <li><code>←</code> / <code>→</code> 或 <code>Z</code> / <code>C</code>：向左 / 向右歪头滤波</li>
+        <li><code>F</code>：微笑 / 能量满时激活 FEVER 狂欢</li>
+        <li>自由工坊中：鼠标拖拽空白处直接拉出新琴弦，拖拽弦端点缩放/删除，拖拽弦身拉弯音！</li>
+      </ul>
+      <div class="actions">
+        <button class="primary" data-close="helpModal">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Real Human Voice MPC Vocal Sampler Modal -->
+  <div id="samplerModal" class="modal">
+    <div class="card wide sampler-card">
+      <div class="modal-head sampler-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <h2 style="margin:0">🎙️ 真人声 MPC 采样台</h2>
+            <span id="samplerCountBadge" class="sampler-badge">已录 0 / 6 轨</span>
+          </div>
+          <p class="small" style="margin:5px 0 0">
+            点「<b>● 录音</b>」对着麦克风喊「要要切克闹 / 吆 / Check」，或点「<b>📁 导入</b>」加载本地 mp3/wav 真人音频。自动切掉前后静音 + 标准化响度并本地持久化保存，张嘴或按 <code>5</code> 直接喊你自己的真声！
+          </p>
+        </div>
+        <button class="sq" data-close="samplerModal" aria-label="关闭采样台">×</button>
+      </div>
+
+      <div class="sampler-fx-bar">
+        <span class="lab" style="color:var(--mint)">🎛️ 实时人声效果链</span>
+        <div id="samplerFxChips" class="chips"></div>
+      </div>
+
+      <div id="samplerPadGrid" class="sampler-grid"></div>
+      <input id="samplerFileInput" type="file" accept="audio/*" class="hide">
+
+      <div class="actions" style="justify-content:space-between;margin-top:14px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="useMySamplesBtn" class="primary" style="height:38px;padding:0 18px;font-size:13.5px">🎙️ 张嘴启用「我的真人采样」</button>
+          <button id="clearAllSamplesBtn" style="height:38px;font-size:13px">🧹 清空全部自录</button>
+        </div>
+        <button data-close="samplerModal" style="height:38px">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Recording Download Modal -->
+  <div id="saveModal" class="modal">
+    <div class="card">
+      <h2>🎬 你的演出录像已生成</h2>
+      <video id="takeVideo" controls playsinline></video>
+      <div class="actions">
+        <button id="downloadVidBtn" class="primary">⬇ 保存视频 (.webm)</button>
+        <button data-close="saveModal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js?v=crown3"></script>
+</body>
+</html>

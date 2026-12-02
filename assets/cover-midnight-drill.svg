@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="dSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#04070e"/>
+      <stop offset="55%" stop-color="#0a1524"/>
+      <stop offset="100%" stop-color="#050811"/>
+    </linearGradient>
+    <radialGradient id="dFog" cx="50%" cy="55%" r="54%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+      <stop offset="48%" stop-color="#10b981" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#04070e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dWave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.1"/>
+      <stop offset="28%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="72%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.1"/>
+    </linearGradient>
+    <filter id="dGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="15" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="dSm" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="dMist" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="32"/>
+    </filter>
+  </defs>
+
+  <!-- London Midnight Fog Sky -->
+  <rect width="1280" height="720" fill="url(#dSky)"/>
+  <ellipse cx="640" cy="380" rx="600" ry="310" fill="url(#dFog)"/>
+
+  <!-- Moody City Towers & Bridge Silhouette in Mist -->
+  <g fill="#070e1b" opacity="0.9">
+    <rect x="60" y="290" width="90" height="320"/>
+    <rect x="175" y="210" width="68" height="400"/>
+    <polygon points="295,610 340,145 385,610"/>
+    <rect x="895" y="220" width="76" height="390"/>
+    <rect x="995" y="165" width="84" height="445"/>
+    <rect x="1105" y="280" width="96" height="330"/>
+  </g>
+
+  <!-- Glowing Streetlight Fog Pools -->
+  <g filter="url(#dMist)" opacity="0.55">
+    <ellipse cx="340" cy="490" rx="220" ry="60" fill="#38bdf8"/>
+    <ellipse cx="940" cy="490" rx="220" ry="60" fill="#34d399"/>
+  </g>
+
+  <!-- Iconic Studio Condenser Mic + Sharp 808 Glide Waveform -->
+  <g transform="translate(640, 340)" filter="url(#dGlow)">
+    <!-- Circular Sonar Ring -->
+    <circle cx="0" cy="0" r="175" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.45"/>
+    <circle cx="0" cy="0" r="132" fill="rgba(6,13,26,0.75)" stroke="#34d399" stroke-width="2.5"/>
+    <!-- Minimalist Chrome Rap Microphone Silhouette -->
+    <rect x="-32" y="-76" width="64" height="106" rx="32" fill="rgba(16,32,56,0.9)" stroke="#e0f7ff" stroke-width="3.5"/>
+    <line x1="-24" y1="-44" x2="24" y2="-44" stroke="#38bdf8" stroke-width="2.5"/>
+    <line x1="-26" y1="-26" x2="26" y2="-26" stroke="#34d399" stroke-width="2.5"/>
+    <line x1="-24" y1="-8" x2="24" y2="-8" stroke="#38bdf8" stroke-width="2.5"/>
+    <path d="M -52 -12 A 52 52 0 0 0 52 -12" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+    <line x1="0" y1="40" x2="0" y2="88" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="-34" y1="88" x2="34" y2="88" stroke="#34d399" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Jagged 808 Slide Waveform Cutting Through the Mist -->
+  <g fill="none" filter="url(#dSm)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 40 355 L 220 355 L 270 295 L 330 415 L 400 245 L 470 435 L 515 355 L 765 355 L 810 265 L 875 435 L 945 275 L 1005 405 L 1060 355 L 1240 355"
+          stroke="url(#dWave)" stroke-width="4.5"/>
+    <path d="M 80 390 L 250 390 L 310 340 L 390 440 L 455 315 L 515 390 L 765 390 L 840 320 L 920 445 L 985 335 L 1045 390 L 1200 390"
+          stroke="#34d399" stroke-width="2.2" stroke-opacity="0.7"/>
+  </g>
+
+  <!-- Subtle Rain Streaks & Bokeh -->
+  <g stroke="rgba(165,235,255,0.22)" stroke-width="1.2" stroke-linecap="round">
+    <line x1="180" y1="90" x2="155" y2="180"/><line x1="480" y1="70" x2="455" y2="150"/>
+    <line x1="820" y1="80" x2="795" y2="165"/><line x1="1080" y1="105" x2="1055" y2="195"/>
+  </g>
+</svg>

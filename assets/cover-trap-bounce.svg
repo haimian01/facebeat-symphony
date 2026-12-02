@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <radialGradient id="bgVault" cx="50%" cy="48%" r="65%">
+      <stop offset="0%" stop-color="#221042"/>
+      <stop offset="50%" stop-color="#0d081d"/>
+      <stop offset="100%" stop-color="#05040b"/>
+    </radialGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.95"/>
+      <stop offset="28%" stop-color="#ffc84d" stop-opacity="0.72"/>
+      <stop offset="60%" stop-color="#a855f7" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#090516" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbShell" cx="38%" cy="34%" r="64%">
+      <stop offset="0%" stop-color="#3b2663"/>
+      <stop offset="55%" stop-color="#140c29"/>
+      <stop offset="100%" stop-color="#06040e"/>
+    </radialGradient>
+    <linearGradient id="boltGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.2"/>
+      <stop offset="30%" stop-color="#c084fc"/>
+      <stop offset="50%" stop-color="#fff0b8"/>
+      <stop offset="72%" stop-color="#ffc84d"/>
+      <stop offset="100%" stop-color="#ff5d8f" stop-opacity="0.2"/>
+    </linearGradient>
+    <filter id="neonLg" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="18" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="neonMd" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="beamBlur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+  </defs>
+
+  <!-- Deep Obsidian Bass Vault -->
+  <rect width="1280" height="720" fill="url(#bgVault)"/>
+
+  <!-- Volumetric Violet & Gold Spotlight Cones -->
+  <g filter="url(#beamBlur)" opacity="0.45">
+    <polygon points="220,0 440,0 710,720 420,720" fill="#9333ea"/>
+    <polygon points="840,0 1060,0 860,720 570,720" fill="#f59e0b"/>
+  </g>
+
+  <!-- Perspective Laser Bass Grid -->
+  <g stroke="#c084fc" stroke-opacity="0.16" stroke-width="1.2">
+    <line x1="0" y1="530" x2="1280" y2="530"/>
+    <line x1="0" y1="565" x2="1280" y2="565"/>
+    <line x1="0" y1="610" x2="1280" y2="610"/>
+    <line x1="0" y1="668" x2="1280" y2="668"/>
+    <line x1="640" y1="500" x2="640" y2="720"/>
+    <line x1="560" y1="500" x2="360" y2="720"/>
+    <line x1="480" y1="500" x2="80" y2="720"/>
+    <line x1="720" y1="500" x2="920" y2="720"/>
+    <line x1="800" y1="500" x2="1200" y2="720"/>
+  </g>
+
+  <!-- Expanding 808 Subwoofer Shockwave Rings -->
+  <g fill="none" filter="url(#neonMd)">
+    <ellipse cx="640" cy="355" rx="390" ry="205" stroke="#a855f7" stroke-width="2" stroke-opacity="0.35"/>
+    <ellipse cx="640" cy="355" rx="310" ry="165" stroke="#c084fc" stroke-width="2.5" stroke-opacity="0.55" stroke-dasharray="28 16"/>
+    <ellipse cx="640" cy="355" rx="235" ry="130" stroke="#ffc84d" stroke-width="3" stroke-opacity="0.72"/>
+    <circle cx="640" cy="355" r="265" stroke="#c084fc" stroke-width="1.5" stroke-opacity="0.3"/>
+  </g>
+
+  <!-- Blazing Core Halo -->
+  <circle cx="640" cy="355" r="245" fill="url(#coreGlow)"/>
+
+  <!-- Obsidian Metallic 808 Bass Sphere -->
+  <g>
+    <circle cx="640" cy="355" r="128" fill="url(#orbShell)" stroke="#c084fc" stroke-width="3"/>
+    <circle cx="640" cy="355" r="96" fill="none" stroke="#ffc84d" stroke-width="2" stroke-opacity="0.7"/>
+    <circle cx="640" cy="355" r="56" fill="#090514" stroke="#f0abfc" stroke-width="2.5"/>
+    <circle cx="640" cy="355" r="22" fill="#ffc84d" filter="url(#neonLg)"/>
+  </g>
+
+  <!-- Crackling Electric Guitar Energy Strings Sweeping Across the Vault -->
+  <g fill="none" filter="url(#neonLg)" stroke-linecap="round">
+    <path d="M 40 470 Q 340 420 640 355 T 1240 230" stroke="url(#boltGold)" stroke-width="5"/>
+    <path d="M 40 420 Q 350 380 640 355 T 1240 285" stroke="#c084fc" stroke-width="3.2"/>
+    <path d="M 40 515 Q 340 465 640 355 T 1240 185" stroke="#ffc84d" stroke-width="2.6"/>
+  </g>
+  <g fill="none" filter="url(#neonMd)" stroke-linecap="round">
+    <path d="M 70 220 Q 380 315 640 355 T 1210 495" stroke="#ff648b" stroke-width="3" stroke-opacity="0.8"/>
+    <path d="M 120 265 L 280 288 L 350 262 L 490 326 L 640 355 L 810 388 L 910 362 L 1160 445"
+          stroke="#fff4cc" stroke-width="2.2" stroke-opacity="0.9"/>
+  </g>
+
+  <!-- Floating Molten Gold & Violet Sparks -->
+  <g filter="url(#neonMd)">
+    <circle cx="310" cy="235" r="5" fill="#ffc84d"/>
+    <circle cx="445" cy="185" r="4" fill="#c084fc"/>
+    <circle cx="845" cy="195" r="5.5" fill="#ffc84d"/>
+    <circle cx="965" cy="285" r="4.5" fill="#ff648b"/>
+    <circle cx="355" cy="495" r="4" fill="#c084fc"/>
+    <circle cx="895" cy="490" r="5" fill="#ffc84d"/>
+    <circle cx="520" cy="520" r="3.5" fill="#fff4cc"/>
+    <circle cx="765" cy="255" r="3.5" fill="#fff4cc"/>
+  </g>
+</svg>
